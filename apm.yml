@@ -16,6 +16,23 @@ dependencies:
     - git: github/awesome-copilot
       skills:
         - harness-engineering
+    - github/lever/skills/automate-it
+    - github/lever/skills/autonomous-delivery
+    - github/lever/skills/autonomy-dial
+    - github/lever/skills/brief
+    - github/lever/skills/cross-model-review
+    - github/lever/skills/experiment-arms
+    - github/lever/skills/find-the-loop
+    - github/lever/skills/keep-the-pool-full
+    - github/lever/skills/landing-plan
+    - github/lever/skills/lever
+    - github/lever/skills/pr-shepherd
+    - github/lever/skills/progress-contract
+    - github/lever/skills/prompt-mirror
+    - github/lever/skills/refactor-pipeline
+    - github/lever/skills/run-health-review
+    - github/lever/skills/steer-once
+    - dickwu/apple-design-skill
   mcp: []
 includes: auto
 scripts: {}
