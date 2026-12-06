@@ -32,6 +32,11 @@ apm install
 
 外部依存スキル（`gh-cli`, `grill-me` など）は `apm.yml` / `apm.lock.yaml` で管理しているため、ここでは一覧化しません。最新の依存関係は `apm.yml` を参照してください。
 
+### 外部依存の補足
+
+- **[github/lever](https://github.com/github/lever)** — リポジトリ直下に `plugin.json` があるため、`github/lever` とそのまま書くと APM は Copilot 用プラグインとして登録するだけで、`.claude/skills/` には展開されません。そのため `github/lever/skills/<name>` の形でスキルを 1 つずつ指定しています。lever のスキルは `../../docs/`・`../../templates/`・`../../automations/` などリポジトリ直下のファイルを参照しますが、これらはデプロイされません。必要に応じて上流リポジトリを参照してください。
+- **[dickwu/apple-design-skill](https://github.com/dickwu/apple-design-skill)** — Apple Human Interface Guidelines に沿った UI/UX レビュー用スキル。`.claude/skills/apple-design-skill/` に展開されます（スキル名は `apple-design`）。`apm install` は「hidden characters」の警告を出しますが、HIG 原文に含まれる Apple ロゴ（U+F8FF）・ノーブレークスペース・ゼロ幅スペースによるもので、問題ありません。
+
 ## ガードレール hooks（`.apm/hooks/`）
 
 `apm install` したプロジェクトに PreToolUse hook を配布し、エージェントのシェル実行・ファイル書き込み・秘密ファイルの読み取りを
