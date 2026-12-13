@@ -33,6 +33,7 @@ dependencies:
     - github/lever/skills/run-health-review
     - github/lever/skills/steer-once
     - dickwu/apple-design-skill/skills/apple-design
+    - cloudflare/security-audit-skill/skills/security-audit
   mcp: []
 includes: auto
 scripts: {}

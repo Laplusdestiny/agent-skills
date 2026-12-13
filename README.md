@@ -5,12 +5,14 @@
 ## セットアップ
 
 ```bash
-apm install
+apm install --force
 ```
+
+`--force` が必要なのは、依存の `cloudflare/security-audit-skill` が APM のインストール時検査で止まるためです（理由は下記「外部依存の補足」を参照）。`--force` を付けないと `apm install` は失敗し、何も変更しません。
 
 `apm.yml` の依存関係を解決し、`apm_modules/` に取得したパッケージを展開したうえで、各ターゲット（`.claude/`, `.agents/` など）にスキルをデプロイします（`apm.lock.yaml` は `lockfile_version: "4"` を使用しているため、APM 0.37 以降が必要です）。
 
-依存関係を変更した場合は、必ず `apm install` を再実行してデプロイ内容をロックファイルと同期させてください。ドリフト（手動編集や再デプロイ漏れ）がないか確認したい場合は `apm audit` を使います。
+依存関係を変更した場合は、必ず `apm install --force` を再実行してデプロイ内容をロックファイルと同期させてください。ドリフト（手動編集や再デプロイ漏れ）がないか確認したい場合は `apm audit` を使います。
 
 ## ディレクトリ構成
 
@@ -36,6 +38,7 @@ apm install
 
 - **[github/lever](https://github.com/github/lever)** — リポジトリ直下に `plugin.json` があるため、`github/lever` とそのまま書くと APM は Copilot 用プラグインとして登録するだけで、`.claude/skills/` には展開されません。そのため `github/lever/skills/<name>` の形でスキルを 1 つずつ指定しています。lever のスキルは `../../docs/`・`../../templates/`・`../../automations/` などリポジトリ直下のファイルを参照しますが、これらはデプロイされません。必要に応じて上流リポジトリを参照してください。
 - **[dickwu/apple-design-skill](https://github.com/dickwu/apple-design-skill)** — Apple Human Interface Guidelines に沿った UI/UX レビュー用スキル。リポジトリ直下に `.claude-plugin/plugin.json` があるため、`dickwu/apple-design-skill` とそのまま書くと APM 0.37 以降はネイティブプラグイン（`.agents/plugins/`）として登録され、git worktree（`agent-council` の委任先を含む）や非対話実行（`claude -p` / `claude-code-action`）で読み込まれない問題があります。そのため `dickwu/apple-design-skill/skills/apple-design` を指定し、通常のスキルとして `.claude/skills/apple-design/` に展開しています。`apm install` / `apm audit` は「hidden characters」の警告を出しますが、`references/hig/icons.md` に含まれる Apple HIG 原文由来のゼロ幅スペース（U+200B）などによるもので、問題ありません。
+- **[cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill)** — コードベースや変更差分のセキュリティレビュー・監査用スキル。`cloudflare/security-audit-skill/skills/security-audit` を指定し、`.claude/skills/security-audit/` に展開しています。補助スクリプトは Node.js（`.cjs`）で書かれています。テストファイル `diff-review/gate.test.cjs` と `unit-review/merge-units.test.cjs` には、レポート出力から書字方向の制御文字が除去されることを確かめるテストデータとして U+202E（RIGHT-TO-LEFT OVERRIDE）が含まれています。APM はこれを critical な隠し文字と判定してインストールを止めるため、`apm install --force` が必要です。内容は確認済みで、`SKILL.md` などエージェントが読む指示文には含まれていません。`--force` で警告が出たときは、新しく入った依存の検出結果ではないか `apm install --verbose` で確認してください。
 
 ## ガードレール hooks（`.apm/hooks/`）
 
