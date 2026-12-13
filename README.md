@@ -8,7 +8,7 @@
 apm install
 ```
 
-`apm.yml` の依存関係を解決し、`apm_modules/` に取得したパッケージを展開したうえで、各ターゲット（`.claude/`, `.agents/` など）にスキルをデプロイします。
+`apm.yml` の依存関係を解決し、`apm_modules/` に取得したパッケージを展開したうえで、各ターゲット（`.claude/`, `.agents/` など）にスキルをデプロイします（`apm.lock.yaml` は `lockfile_version: "4"` を使用しているため、APM 0.37 以降が必要です）。
 
 依存関係を変更した場合は、必ず `apm install` を再実行してデプロイ内容をロックファイルと同期させてください。ドリフト（手動編集や再デプロイ漏れ）がないか確認したい場合は `apm audit` を使います。
 
@@ -35,7 +35,7 @@ apm install
 ### 外部依存の補足
 
 - **[github/lever](https://github.com/github/lever)** — リポジトリ直下に `plugin.json` があるため、`github/lever` とそのまま書くと APM は Copilot 用プラグインとして登録するだけで、`.claude/skills/` には展開されません。そのため `github/lever/skills/<name>` の形でスキルを 1 つずつ指定しています。lever のスキルは `../../docs/`・`../../templates/`・`../../automations/` などリポジトリ直下のファイルを参照しますが、これらはデプロイされません。必要に応じて上流リポジトリを参照してください。
-- **[dickwu/apple-design-skill](https://github.com/dickwu/apple-design-skill)** — Apple Human Interface Guidelines に沿った UI/UX レビュー用スキル。`.claude/skills/apple-design-skill/` に展開されます（スキル名は `apple-design`）。`apm install` は「hidden characters」の警告を出しますが、HIG 原文に含まれる Apple ロゴ（U+F8FF）・ノーブレークスペース・ゼロ幅スペースによるもので、問題ありません。
+- **[dickwu/apple-design-skill](https://github.com/dickwu/apple-design-skill)** — Apple Human Interface Guidelines に沿った UI/UX レビュー用スキル。リポジトリ直下に `.claude-plugin/plugin.json` があるため、`dickwu/apple-design-skill` とそのまま書くと APM 0.37 以降はネイティブプラグイン（`.agents/plugins/`）として登録され、git worktree（`agent-council` の委任先を含む）や非対話実行（`claude -p` / `claude-code-action`）で読み込まれない問題があります。そのため `dickwu/apple-design-skill/skills/apple-design` を指定し、通常のスキルとして `.claude/skills/apple-design/` に展開しています。`apm install` / `apm audit` は「hidden characters」の警告を出しますが、`references/hig/icons.md` に含まれる Apple HIG 原文由来のゼロ幅スペース（U+200B）などによるもので、問題ありません。
 
 ## ガードレール hooks（`.apm/hooks/`）
 

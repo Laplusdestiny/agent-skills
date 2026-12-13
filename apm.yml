@@ -12,7 +12,7 @@ dependencies:
     - git: jamesprial/github-skills
       skills:
         - gh-cli
-    - openai/codex-plugin-cc
+    - openai/codex-plugin-cc#^1.0.0
     - git: github/awesome-copilot
       skills:
         - harness-engineering
@@ -32,7 +32,7 @@ dependencies:
     - github/lever/skills/refactor-pipeline
     - github/lever/skills/run-health-review
     - github/lever/skills/steer-once
-    - dickwu/apple-design-skill
+    - dickwu/apple-design-skill/skills/apple-design
   mcp: []
 includes: auto
 scripts: {}
