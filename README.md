@@ -29,6 +29,7 @@ apm install
 - **git-operations** — ブランチ作成・コミット（Conventional Commits）・PR作成・コンフリクト解消など、Git操作を安全に行うためのガイド
 - **vercel-cli** — Vercel CLIを使ったデプロイ、ビルド/ランタイムログの確認、環境変数の同期を行うためのガイド
 - **agent-council** — Claude Code を司令塔に、Codex CLI（`codex`）と Antigravity CLI（`agy`）を連携させるスキル。並列マルチレビュー・クロスレビュー・専用 git worktree での実装委任・設計相談（合議）・UI/デザインレビューをカバーし、結果は Claude が検証したうえで指摘ごとの合意表にまとめる。合議結果は言語を指定して HTML レポート（`council-report.py`）としても出力し、ユーザーの意見を受けて追加検討するラウンドを回せる（旧 `antigravity-collab` を統合）
+- **coverage-guard** — テストカバレッジの目標値が設定されているプロジェクトで、目標値および `main` ベースラインを下回った際に意味のあるテストケースを追加してカバレッジを回復させるスキル（`.apm/hooks/coverage-guard.json` のコミット前ゲートと連携）
 
 外部依存スキル（`gh-cli`, `grill-me` など）は `apm.yml` / `apm.lock.yaml` で管理しているため、ここでは一覧化しません。最新の依存関係は `apm.yml` を参照してください。
 
@@ -73,6 +74,33 @@ apm install
 - hook 自体が想定外のエラーを起こした場合は fail-open（何も判定せず通常フロー）です。ガードのバグで全ツールが止まることを避けるためです。
 - 実行には `python3`（3.8 以上）が必要です。
 - Claude Code では APM の変換によりすべてのツール呼び出しで起動しますが、シェル実行・ファイル書き込み・ファイル読み取り以外は即座に終了します。
+
+## カバレッジガード（`coverage-guard`）
+
+プロジェクトの既存設定ファイル（`pyproject.toml`、`vitest.config.*`、`jest.config.*`、`package.json`、`Cargo.toml`、`tarpaulin.toml`、`AGENTS.md` / `CLAUDE.md` のマーカー）にカバレッジ目標が設定されている Git リポジトリでのみ自動的に有効になります（未設定または `enabled = false` なら no-op）。設計の詳細は [`docs/superpowers/specs/2026-12-19-coverage-guard-design.md`](docs/superpowers/specs/2026-12-19-coverage-guard-design.md) を参照してください。
+
+- **判定ルール**: `main` ベースライン（一時 `git worktree` で計測し SHA ごとにローカルキャッシュ）と目標値を比較します。`main >= 目標値` なら `total >= max(目標値, main)`、`main < 目標値` なら `total >= main` かつ変更ファイルが目標値以上を要求します。
+- **コミット前ゲート（`.apm/hooks/coverage-guard.json`）**: `git commit` 実行時にローカルの検証スタンプ（`<git-dir>/coverage-guard/stamp.json`）の鮮度と PASS だけを高速チェックし、未計測・期限切れ・未達ならブロックして `coverage-guard` スキルでの計測・テスト追加を促します（Claude Code / Antigravity / Copilot 形式に対応）。
+- **Antigravity でのフック有効化**: 現時点の APM は `.apm/skills/` を `.agents/skills/` へ展開しますが、`.agents/hooks.json` は自動生成しません。Antigravity でもコミット前ゲートを有効にしたい場合は、対象リポジトリの `.agents/hooks.json` に以下を追記してください。
+
+```json
+{
+  "coverage-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./.claude/hooks/agent-skills/scripts/coverage_gate.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
 
 ## 対応ターゲット
 
